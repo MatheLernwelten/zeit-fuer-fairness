@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeit für Fairness</title>
+<style>
+/* Grundfarben, Schrift und Seitenlayout */
+:root{color-scheme:light;--paper:#FFFFFF;--ink:#365648;--muted:#486558;--sage:#567969;--pale:#e8efe9;--beige:#F3EFE5;--line:#cdd8d0;--white:#FFFFFF;--font:'Comic Sans MS','Comic Sans','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.04rem/1.65 var(--font)}
+header{border-block-end:1px solid var(--ink)}
+.shell{width:min(72rem,calc(100% - 2.5rem));margin:auto}
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding-block:1rem}
+/* Kopfzeile und kompakte Navigation */
+.masthead-topic{text-align:right}
+.site-nav{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;padding-block:.25rem .55rem}
+.site-nav a:not([hidden]){display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.3rem .65rem;border-radius:.6rem;font-weight:700;text-decoration:none}
+.site-nav svg{width:1.2rem;height:1.2rem;flex:none;color:var(--ink)}
+.site-nav a[aria-current="page"]{background:var(--beige)}
+.site-nav a:hover:not([aria-current]){background:var(--pale)}
+.brand{font:700 1.3rem var(--font);color:inherit}
+.tag{font-size:.84rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+main{padding-block:clamp(1.5rem,4vw,3.5rem);min-height:68vh}
+h1,h2,h3{line-height:1.1;margin:0}
+h1{font-size:clamp(2.3rem,6vw,4.6rem);letter-spacing:-.045em}
+h2{font-size:clamp(1.65rem,3.6vw,2.6rem)}
+h3{font-size:1.5rem}
+p{margin:.8rem 0 1.15rem;max-width:68ch}
+a{color:inherit;text-underline-offset:.2em}
+button{font:inherit;font-weight:700;cursor:pointer;color:white;background:var(--ink);border:1px solid transparent;border-radius:.8rem;padding:.68rem 1.15rem;min-height:44px;transition:background .18s}
+button:hover:not(:disabled){background:#284437}
+button.secondary{background:var(--white);color:var(--ink);border-color:#879f8c}
+button.secondary:hover:not(:disabled){background:var(--pale)}
+button:disabled{background:#e1e6dd;color:#4e5d53;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.skip{position:absolute;left:1rem;top:-8rem;background:var(--white);padding:.5rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{top:.6rem;z-index:1}
+/* Startseite, Familienkarten und Erkundung */
+.split{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:clamp(1.4rem,5vw,5rem)}
+.hero h2{margin-top:.9rem;font-size:clamp(1.25rem,2.8vw,2.05rem)}
+.art{background:var(--pale);border-radius:1.5rem;overflow:hidden}
+.art svg{width:100%;height:auto;display:block}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem;margin-block:2rem}
+.card,.reading,.finish{border:1px solid var(--line);border-radius:1.45rem;overflow:hidden}
+.card{display:flex;flex-direction:column;background:var(--beige)}
+.family-art{display:grid;place-items:center;min-width:0;padding:.85rem .75rem .25rem;color:#365648}
+.family-art svg{display:block;width:min(100%,15rem);height:auto;fill:currentColor}
+.card-content{padding:1.3rem;display:flex;flex:1;flex-direction:column;align-items:flex-start}
+.card-content button{margin-top:auto}
+.card-content h2{font-size:1.125rem;font-weight:700}
+@media(min-width:40.01rem){.card-content h2{white-space:nowrap}}
+.actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.45rem}
+.reading,.finish{background:var(--white);padding:clamp(1.15rem,4vw,2.5rem)}
+.explore{max-width:55rem;margin:auto}
+.explore h1,.finish h1,.intro h1{font-size:clamp(2.2rem,5vw,4rem)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;list-style:none;padding:0;margin:0 0 1.3rem}
+.steps button{width:100%;border-radius:.55rem;font-size:.86rem;padding:.4rem;min-height:3.3rem;border-top:5px solid #819887;overflow-wrap:anywhere}
+.steps button[aria-current]{border-top-color:var(--ink);background:var(--beige)}
+.reading-heading{display:flex;align-items:center;gap:.8rem;margin-bottom:1.2rem}
+.section-icon{display:block;flex:none;fill:currentColor}
+.reading-heading .section-icon{width:clamp(2.4rem,6vw,3.2rem);height:auto;color:#365648}
+.steps .section-icon{width:1.5rem;height:1.5rem;margin:0 auto .15rem}
+.story{border-block-start:1px solid var(--line);padding-block:.9rem}
+.story p{margin:.4rem 0}
+.confirm{display:flex;gap:.8rem;align-items:flex-start;background:var(--pale);padding:.85rem 1rem;border-radius:.75rem;cursor:pointer}
+input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin:.24rem 0;accent-color:var(--sage)}
+details{margin-block:1rem}
+summary{cursor:pointer;font-weight:700}
+dt{font-weight:700}
+dd{margin:0 0 .55rem}
+.prose,.story p{text-align:justify;hyphens:auto}
+/* Aufgabenübersicht, Familiengrafiken und Fortschrittsanzeige */
+.learning-path,.split > .family-art{border:1px solid var(--line);border-radius:1rem;background:var(--beige)}
+.split > .family-art{width:min(100%,16rem);aspect-ratio:1;justify-self:center;padding:1rem}
+.learning-path{margin:1.4rem 0 0;padding:1rem clamp(.85rem,3vw,1.5rem)}
+.explore > .learning-path{margin:0 0 1rem}
+.learning-path summary{min-height:44px;padding-block:.4rem}
+.learning-path h2{font-size:1.65rem}
+.path-count{margin:.25rem 0;font-size:.95rem;color:var(--muted)}
+.learning-path progress{display:block;width:100%;height:.85rem;accent-color:var(--sage)}
+.path-steps{list-style:none;padding:0;margin:1rem 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.path-step{background:var(--white);border:1px solid var(--line);border-radius:.65rem;overflow-wrap:anywhere}
+.path-step[data-done="true"]{background:var(--pale)}
+.path-step label{display:flex;gap:.5rem;align-items:center;cursor:pointer;min-height:44px;padding:.45rem .7rem}
+.path-step strong{font-size:.98rem}
+@media(max-width:40rem){.path-steps{grid-template-columns:1fr}}
+@media(max-width:30rem){.prose,.story p{text-align:start}}
+@media(max-width:55rem){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:40rem){.split,.cards{grid-template-columns:1fr}.steps button{font-size:.75rem}.shell{width:calc(100% - 1.5rem)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+/* Aufgabe 3 – Layout für Diagramm, Legende und Bedienung */
+.redistribution{max-width:51rem;margin-inline:auto}
+.redistribution h1{font-size:clamp(2rem,5vw,3.3rem)}
+.task-action{margin:.15rem .7rem .6rem}
+.task-action button:disabled{background:#e1e6dd;color:#4e5d53;cursor:default}
+.tasks-overview{max-width:55rem;margin-inline:auto}
+.tasks-overview h1{font-size:clamp(2rem,5vw,3.8rem)}
+.choice-status{font-size:.92rem;color:var(--muted);margin:.55rem 0}
+.redistribution-note{color:var(--muted);font-size:.92rem}
+.redistribution-chart{margin:1rem 0 1.4rem}
+.chart-axis-title{margin:0 0 .45rem;font-weight:700}
+.chart-plot{height:clamp(20rem,62vw,35rem);position:relative;margin:0 .45rem 0 2.4rem;border-left:1px solid var(--ink)}
+.chart-gridline{position:absolute;inset-inline:0;border-top:1px solid var(--line);pointer-events:none}
+.chart-gridline span{position:absolute;right:100%;margin-right:.45rem;transform:translateY(-50%);font-size:.83rem}
+.chart-columns,.chart-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;text-align:center}
+.chart-columns{position:absolute;inset:0;grid-template-rows:minmax(0,1fr)}
+.chart-names{margin:.5rem .45rem 0 2.4rem}
+.chart-names strong,.chart-names span{display:block}
+.chart-stack{width:clamp(3rem,20vw,8rem);min-width:0;height:100%;margin:auto;display:flex;flex-direction:column-reverse}
+.chart-segment{display:grid;min-height:0;width:100%;padding:0;border:0;border-radius:0;place-items:center;flex:none;background:var(--swatch);color:var(--segment-ink);transition:none;font-size:.81rem;line-height:1;position:relative}
+.chart-segment:hover:not(:disabled){background:var(--swatch)}
+.chart-segment:focus-visible{outline:none}
+.chart-segment:hover::after,.chart-segment[aria-pressed="true"]::after,.chart-segment:focus-visible::after{content:"";position:absolute;inset-block:0;left:100%;margin-left:.2rem;width:.25rem;background:var(--ink);pointer-events:none}
+.chart-segment:focus-visible::after{width:.4rem}
+.chart-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;list-style:none;padding:0;margin:.55rem 0 1rem}
+.chart-legend li{border:1px solid var(--line);border-radius:.65rem;padding:.55rem;min-width:0}
+.chart-legend-title{display:flex;align-items:center;gap:.45rem;font-weight:700}
+.chart-key{width:1.55rem;height:1.55rem;display:grid;place-items:center;flex:none;border-radius:.2rem;border:1px solid var(--line);background:var(--swatch);color:var(--segment-ink);font-size:.8rem}
+.chart-legend-people{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+.chart-legend-people button{flex:1;padding:.35rem .45rem;font-size:.88rem}
+.chart-legend button[aria-pressed="true"]{background:var(--pale);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.redistribution-controls{text-align:center;margin-block:1rem;padding:.8rem;background:var(--beige);border:1px solid var(--line);border-radius:.75rem}
+.redistribution-controls [role="status"]{display:grid;gap:.35rem;margin-bottom:.65rem}
+.redistribution-controls p{margin:0 auto;font-weight:700}
+.redistribution-controls .redistribution-time{font-size:1.18em}
+.redistribution-controls button{min-width:48px;min-height:48px;margin-inline:.2rem;padding:.45rem .7rem}
+.redistribution-controls button[aria-disabled="true"]{background:#e1e6dd;color:#4e5d53;cursor:default}
+@media(max-width:34rem){.chart-legend{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<!-- Kopfzeile und Navigation für alle Seiten -->
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+<header>
+  <div class="shell masthead">
+    <span class="brand">Zeit für Fairness</span>
+    <span class="masthead-topic">Mathematik und BNE – Daten und Statistik</span>
+  </div>
+  <nav class="shell site-nav" aria-label="Hauptnavigation">
+    <a class="home-nav" href="#start">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11 12 3l9 8M5.5 9v12h5v-6h3v6h5V9"/></svg>
+      Startseite
+    </a>
+    <a class="checklist-nav" href="#start" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="2.5" width="18" height="19" rx="1"/><path d="m6 7 1.3 1.3L10 5.7M12.5 7h5m-11.5 5 1.3 1.3L10 10.7m2.5 1.3h5m-11.5 5 1.3 1.3L10 15.7m2.5 1.3h5"/></svg>
+      Checkliste
+    </a>
+  </nav>
+</header>
+<main id="inhalt" class="shell" tabindex="-1"></main>
+<noscript><p class="shell">Aktiviert JavaScript im Browser, um die Familien zu erkunden.</p></noscript>
+<script>
+'use strict';
+
+// Erkundungsbereiche und Bezeichnungen der Tätigkeitskategorien
+const sections = [
+  { title: 'Arbeit und Wege', icon: 'work' },
+  { title: 'Haushalt', icon: 'household' },
+  { title: 'Betreuung und Pflege', icon: 'care' }
+];
+
+const categories = {
+  work: ["Erwerbsarbeit", "Dazu gehören die bezahlte Arbeit und die Wege zur Arbeit und zurück."],
+  kitchen: ["Küche", "Dazu gehören das Kochen, das Spülen und das Aufräumen der Küche."],
+  cleaning: ["Putzen / Waschen", "Dazu gehören das Putzen der Wohnung, das Waschen und das Zusammenlegen der Wäsche."],
+  errands: ["Einkaufen / Organisation", "Dazu gehören das Einkaufen, das Planen von Einkäufen und das Organisieren von Terminen."],
+  care: ["Betreuung / Pflege", "Dazu gehören das Betreuen der Kinder, die Hilfe bei Hausaufgaben und die Pflege von Angehörigen."],
+  travel: ["Wegezeiten", "Dazu gehören Wege für den Haushalt und die Betreuung, zum Beispiel zum Supermarkt oder zum Abholen der Kinder."]
+};
+
+// Familiendaten und wöchentliche Arbeitszeiten
+// Jede Einzelzeit gehört zu einer Kategorie. Arbeitswege stehen wie bezahlte Arbeit unter „work“.
+// Die Reihenfolge der Abschnittsblöcke entspricht der Erkundung.
+const families = {
+  berger: {
+    title: "Familie Berger",
+    subtitle: "Mara, Tobias, Nele und Ben",
+    adults: ["Mara","Tobias"],
+    people: [["woman",1], ["girl",0.85], ["boy",0.63], ["man",1]],
+    teaser: "Mara und Tobias leben mit Nele und Ben zusammen. Ben geht nach der Schule in den Hort.",
+    intro: "Mara und Tobias leben mit ihren beiden Kindern Nele und Ben zusammen. Nele ist 14 Jahre alt und geht in die neunte Klasse. Ben ist sechs Jahre alt und besucht nach der Schule den Hort. Mara arbeitet in Teilzeit, Tobias in Vollzeit.",
+    week: [
+      [
+        [
+          ["work", 1500, "Mara arbeitet in Teilzeit in einer Zahnarztpraxis {t}."],
+          ["work", 180, "Für den Hin- und Rückweg zur Arbeit braucht Mara {t}."],
+          ["travel", 150, "Mara bringt Ben zur Schule und holt ihn aus dem Hort ab. Diese Wege dauern {t}."],
+          ["travel", 90, "Für die Wege zum Supermarkt braucht sie {t}."]
+        ],
+        [
+          ["work", 2400, "Tobias arbeitet als Elektroniker in Vollzeit {t}."],
+          ["work", 120, "Für den Hin- und Rückweg zur Arbeit braucht Tobias {t}."],
+          ["travel", 60, "Tobias fährt zum Supermarkt. Dafür braucht er {t}."],
+          ["travel", 30, "Für die Wege zum Hort und zurück beim Abholen von Ben braucht er {t}."]
+        ]
+      ],
+      [
+        [
+          ["kitchen", 300, "Mara kocht {t}."],
+          ["kitchen", 120, "Für das Spülen und Aufräumen der Küche braucht sie {t}."],
+          ["cleaning", 180, "Mara putzt die Wohnung {t}."],
+          ["cleaning", 120, "Für das Waschen und Zusammenlegen der Wäsche braucht sie {t}."],
+          ["errands", 150, "Mara kauft {t} ein."],
+          ["errands", 90, "Sie plant Einkäufe und trägt Termine in den Kalender ein. Dafür braucht sie {t}."]
+        ],
+        [
+          ["kitchen", 120, "Tobias spült das Geschirr und räumt es ein. Dafür braucht er {t}."],
+          ["cleaning", 60, "Tobias putzt das Bad {t}."],
+          ["cleaning", 30, "Für das Aufhängen der Wäsche braucht er {t}."],
+          ["errands", 60, "Tobias besorgt Lebensmittel für das Wochenende. Im Laden braucht er {t}."]
+        ]
+      ],
+      [
+        [
+          ["care", 450, "Mara spielt mit Ben und begleitet ihn abends beim Fertigmachen. Dafür braucht sie {t}."],
+          ["care", 270, "Sie hilft Ben bei den Hausaufgaben. Nele arbeitet meist selbstständig und fragt gelegentlich nach Hilfe. Die Hilfe bei den Hausaufgaben dauert {t}."]
+        ],
+        [
+          ["care", 150, "Tobias spielt mit Ben {t}."],
+          ["care", 90, "Er liest Ben abends vor und hilft ihm beim Fertigmachen. Das dauert {t}."]
+        ]
+      ]
+    ]
+  },
+  demir: {
+    title: "Familie Demir",
+    subtitle: "Aylin, Johanna, Mika und Lina",
+    adults: ["Aylin","Johanna"],
+    people: [["woman",1], ["boy",0.82], ["girl",0.57], ["jacket",1]],
+    teaser: "Mika spielt im Schulorchester, Lina geht in die Kita. Aylin und Johanna organisieren gemeinsam die Woche.",
+    intro: "Aylin und Johanna leben mit ihren beiden Kindern Mika und Lina zusammen. Mika ist zwölf Jahre alt und spielt im Schulorchester. Lina ist vier Jahre alt und geht in die Kita. Beide Mütter gehen arbeiten.",
+    week: [
+      [
+        [
+          ["work", 2100, "Aylin arbeitet als Bauzeichnerin {t}."],
+          ["work", 150, "Für den Hin- und Rückweg zur Arbeit braucht Aylin {t}."],
+          ["travel", 45, "Aylin begleitet Mika zur Orchesterprobe und holt ihn ab. Diese Wege dauern {t}."],
+          ["travel", 75, "Für die Wege zum Supermarkt braucht sie {t}."]
+        ],
+        [
+          ["work", 1920, "Johanna arbeitet in einer Bibliothek {t}."],
+          ["work", 180, "Für den Hin- und Rückweg zur Arbeit braucht Johanna {t}."],
+          ["travel", 180, "Johanna bringt Lina zur Kita und holt sie ab. Diese Wege dauern {t}."],
+          ["travel", 60, "Für die Wege zum Supermarkt braucht sie {t}."]
+        ]
+      ],
+      [
+        [
+          ["kitchen", 90, "Aylin bereitet Frühstück vor. Dafür braucht sie {t}."],
+          ["kitchen", 30, "Für das Aufräumen der Küche braucht sie {t}."],
+          ["cleaning", 90, "Aylin sortiert Wäsche und legt sie zusammen. Dafür braucht sie {t}."],
+          ["errands", 105, "Aylin kauft {t} ein."],
+          ["errands", 45, "Für das Planen der Einkäufe braucht sie {t}."]
+        ],
+        [
+          ["kitchen", 270, "Johanna kocht das Abendessen {t}."],
+          ["kitchen", 90, "Für das Spülen braucht sie {t}."],
+          ["cleaning", 180, "Johanna putzt die Wohnung {t}."],
+          ["cleaning", 90, "Für das Waschen und Zusammenlegen der Wäsche braucht sie {t}."],
+          ["errands", 120, "Johanna kauft {t} ein."],
+          ["errands", 60, "Sie vereinbart Termine für die Kinder. Dafür braucht sie {t}."]
+        ]
+      ],
+      [
+        [
+          ["care", 180, "Aylin übt mit Mika für das Schulkonzert. Dafür braucht sie {t}."],
+          ["care", 300, "Sie spielt mit Lina und liest ihr vor. Das dauert {t}."]
+        ],
+        [
+          ["care", 450, "Johanna spielt mit Lina {t}."],
+          ["care", 240, "Sie hilft Lina beim Anziehen und Fertigmachen fürs Bett. Dafür braucht sie {t}."],
+          ["care", 90, "Für die Hilfe bei Mikas Hausaufgaben braucht sie {t}."]
+        ]
+      ]
+    ]
+  },
+  weber: {
+    title: "Familie Díaz-Schäfer",
+    subtitle: "Nora, Daniel und Emil",
+    adults: ["Nora","Daniel"],
+    people: [["woman",1], ["boy",0.72], ["man",1,22]],
+    teaser: "Emil wohnt bei Nora. Daniel lebt in einer eigenen Wohnung und holt Emil zum Fußballtraining ab.",
+    intro: "Nora und Daniel leben getrennt. Ihr neunjähriger Sohn Emil wohnt bei Nora. Daniel holt Emil jede Woche zum Fußballtraining ab und verbringt dort Zeit mit ihm. Bei anderen Terminen und Verabredungen sprechen sich die Eltern ab. Nora arbeitet in Teilzeit, Daniel in Vollzeit.",
+    week: [
+      [
+        [
+          ["work", 1620, "Nora arbeitet in Teilzeit in einer Physiotherapiepraxis {t}."],
+          ["work", 180, "Für den Hin- und Rückweg zur Arbeit braucht Nora {t}."],
+          ["travel", 150, "Nora begleitet Emil auf Wegen zur Schule und zu Verabredungen. Diese Wege dauern {t}."],
+          ["travel", 90, "Für die Wege zum Supermarkt braucht sie {t}."]
+        ],
+        [
+          ["work", 2400, "Daniel arbeitet als Mechatroniker in Vollzeit {t}."],
+          ["work", 150, "Für den Hin- und Rückweg zur Arbeit braucht Daniel {t}."],
+          ["travel", 45, "Daniel holt Emil zum Fußballtraining ab und bringt ihn danach zurück. Diese Wege dauern {t}."],
+          ["travel", 15, "Für den Weg zum Supermarkt und zurück braucht er {t}."]
+        ]
+      ],
+      [
+        [
+          ["kitchen", 300, "Nora kocht für sich und Emil {t}."],
+          ["kitchen", 120, "Für das Spülen und Aufräumen der Küche braucht sie {t}."],
+          ["cleaning", 180, "Nora putzt die Wohnung {t}."],
+          ["cleaning", 120, "Für das Waschen und Zusammenlegen der Wäsche braucht sie {t}."],
+          ["errands", 150, "Nora kauft {t} ein."],
+          ["errands", 90, "Sie plant Einkäufe und stimmt Emils Termine und Verabredungen mit Daniel ab. Dafür braucht sie {t}."]
+        ],
+        [
+          ["kitchen", 60, "Daniel kocht in seiner eigenen Wohnung. Dafür braucht er {t}."],
+          ["cleaning", 60, "Daniel reinigt seine Wohnung {t}."],
+          ["cleaning", 30, "Für seine Wäsche braucht er {t}."],
+          ["errands", 45, "Daniel kauft für seine Wohnung ein. Im Laden braucht er {t}."],
+          ["errands", 15, "Für Absprachen zu Emils Terminen braucht er {t}."]
+        ]
+      ],
+      [
+        [
+          ["care", 300, "Nora hilft Emil bei den Hausaufgaben und liest mit ihm. Dafür braucht sie {t}."],
+          ["care", 540, "Sie spielt mit Emil und beaufsichtigt ein Treffen mit Freunden. Das dauert {t}."]
+        ],
+        [
+          ["care", 120, "Daniel verbringt beim Fußballtraining {t} mit Emil. Er hilft ihm beim Umziehen und bleibt beim Training dabei."]
+        ]
+      ]
+    ]
+  }
+};
+
+const allowed = [['work','travel'],['kitchen','cleaning','errands'],['care']];
+
+// Überprüft die Vollständigkeit und Konsistenz der Familiendaten.
+function validateModels() {
+  for (const family of Object.values(families)) {
+    if (family.week.length !== sections.length || family.adults.length !== 2) {
+      throw new Error('Unvollständige Woche: ' + family.title);
+    }
+    const totals = [0, 0];
+    family.week.forEach((block, index) => {
+      if (block.length !== family.adults.length) throw new Error('Fehlende Person: ' + family.title);
+      block.forEach((entries, person) => {
+        const present = new Set();
+        for (const [key, minutes, sentence] of entries) {
+          const markers = sentence.match(/\{t\}/g)?.length ?? 0;
+          if (!allowed[index].includes(key) || !Number.isInteger(minutes) ||
+              minutes < 0 || markers !== (minutes > 0 ? 1 : 0)) {
+            throw new Error('Ungültiger Zeitblock: ' + family.title);
+          }
+          present.add(key);
+          totals[person] += minutes;
+        }
+        if (allowed[index].some(key => !present.has(key))) {
+          throw new Error('Fehlende Zeitangabe: ' + family.title);
+        }
+      });
+    });
+    if (totals.some(total => total > 7 * 24 * 60)) throw new Error('Woche zu lang: ' + family.title);
+  }
+}
+
+// Formatiert die Wochenminuten für die Familientexte.
+function duration(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours && (hours === 1 ? 'eine Stunde' : hours + ' Stunden'),
+    rest && rest + ' Minuten'].filter(Boolean).join(' und ') + ' pro Woche';
+}
+
+// Wiederverwendbare SVG-Piktogramme für Familien und Erkundungsbereiche.
+const personIcons = {
+  man: `<path d="M17 23c0-10 7-17 15-17 4 0 7 2 9 4 5 0 7 6 6 14-3-2-5-5-8-8-7 6-14 8-22 7zm1 2c9 0 15-2 21-7l8 8c-1 9-7 14-15 14-7 0-13-6-14-15zM3 72V57c0-7 16-14 29-14s29 7 29 14v15z"/>`,
+  woman: `<path fill-rule="evenodd" d="M14 43c6-6 3-15 3-24C17 9 23 3 32 3c6 0 11 3 14 7 8-1 5 10 4 16-1 7-2 13 2 17-6 0-10-2-13-4a16 16 0 0 1-14 0c-3 3-7 4-11 4zm6-20c0 8 5 15 12 15s13-7 13-16c-4-2-6-5-7-8-5 5-11 7-18 9zM3 72V58c0-8 17-16 29-16s29 8 29 16v14z"/>`,
+  jacket: `<path fill-rule="evenodd" d="M14 42c4-5 3-11 3-21C17 9 23 3 32 3c5 0 9 2 12 5 7-1 7 8 5 16-2 9-3 13 1 18l-11-2a16 16 0 0 1-14 0zm8-22v6c0 7 4 12 10 12s11-6 11-13c-1-4-3-7-5-9-4 4-10 6-16 8zM3 68V55c0-6 12-13 22-14l7 5 7-5c10 1 22 8 22 14v13c-6 3-16 4-29 4S9 71 3 68zm20-20 7 24h4l7-24c-6 2-12 2-18 0z"/>`,
+  boy: `<path d="M13 23 17 13l9-6 7-1 1-5 4 5 6-2-2 5 7 2-5 3 5 11c-5-2-7-6-9-10-3 6-8 8-13 10l2-7c-6 5-10 6-16 5zm2 2c5 1 9-1 12-4l-1 6c6-1 12-6 15-9 2 5 5 8 7 10-1 9-8 15-16 15-9 0-16-8-17-18z"/><path fill-rule="evenodd" d="M3 72V58c0-6 14-13 29-13s29 7 29 13v14zm15-21 1 8 12-5v18h2V54l11 5 1-8-8-3-5 3-5-3z"/>`,
+  girl: `<path fill-rule="evenodd" d="M9 45c8-6 4-13 5-23 0-12 7-19 18-19s18 7 18 19c1 10-3 17 5 23-7 0-13-3-16-7a14 14 0 0 1-14 0c-3 4-9 7-16 7zm13-22c0 8 4 14 10 14s10-6 10-14c-5 0-8-3-10-6-2 3-5 6-10 6zM3 72V58c0-6 13-13 29-13s29 7 29 13v14zm18-22-2 8 12-4v18h2V54l12 4-2-8-5-3-6 5-6-5z"/>`
+};
+
+const sectionIcons = {
+  work: `<path d="M20 19v-5c0-4 3-6 7-6h10c4 0 7 2 7 6v5h-5v-5c0-1-1-2-2-2H27c-1 0-2 1-2 2v5zM4 22a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v10H36v-2h-8v2H4zm0 13h24v2c0 1 1 2 2 2h4c1 0 2-1 2-2v-2h24v20a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>`,
+  household: `<path fill-rule="evenodd" d="M3 41c0-7 28-7 28 0l-3 18c-1 5-20 5-22 0zm3 0c0 3 22 3 22 0s-22-3-22 0z"/><path d="M5 42C-3 61 11 59 25 47" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6 56c5 1 12-2 19-9" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M54 2h4L51 41c0 2 1 3 3 4l5 1v4h-3c0 5 1 8 3 12h-5l-1-7-2 7h-4l2-8-5 8h-5l4-7-6 7h-5c5-6 7-11 8-17l-5-1 1-3c1-1 4-1 7 0l4-3z"/>`,
+  care: `<path d="M34 32C27 26 22 20 22 15c0-7 8-9 12-2 4-7 12-5 12 2 0 5-5 11-12 17zM1 49l21-10a8 8 0 0 1 4-1h13a3 3 0 0 1 0 6H29v3h13a4 4 0 0 0 4-4v-2l13-8c3-2 6 2 3 4L42 52H25c-7 0-12 3-14 6z"/>`
+};
+
+function sectionArt(icon) {
+  return `<svg class="section-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${sectionIcons[icon]}</svg>`;
+}
+
+// Zentriert alle Familien auf derselben Zeichenfläche und richtet sie an einer Grundlinie aus.
+function familyArt(family) {
+  const width = 280;
+  const figureWidth = 64;
+  const gap = 9;
+  const groupWidth = family.people.reduce((sum, [, scale, extraGap = 0]) =>
+    sum + figureWidth * scale + extraGap, gap * (family.people.length - 1));
+  let x = (width - groupWidth) / 2;
+  const figures = family.people.map(([person, scale, extraGap = 0]) => {
+    x += extraGap;
+    const figure = `<g transform="translate(${x.toFixed(2)} ${(78 - 72 * scale).toFixed(2)}) scale(${scale})">${personIcons[person]}</g>`;
+    x += figureWidth * scale + gap;
+    return figure;
+  }).join('');
+  return `<div class="family-art"><svg viewBox="0 0 ${width} 86" role="img" aria-label="Piktogramme von ${family.subtitle}">${figures}</svg></div>`;
+}
+
+// Lädt Erkundungsfortschritt und Checkliste getrennt für jede Familie.
+const main = document.querySelector('main');
+// Neue Ausgangsdaten erhalten einen eigenen Speicherstand für Aufgaben und Neuverteilungen.
+const storageKey = 'zeit-fuer-fairness-wochenmodell-v2';
+let saved = {};
+try {
+  saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
+} catch {
+  // Einige Browser blockieren Speicher für lokale Dateien.
+}
+// Behält die gewählte Familie auch beim Wechsel zur Startseite bei.
+const rememberedFamily = saved.selectedFamily ?? saved.route?.split?.('/')[0];
+let selectedFamily = Object.hasOwn(families, rememberedFamily) ? rememberedFamily : '';
+
+const progress = Object.fromEntries(Object.keys(families).map(id => [
+  id, sections.map((_, index) => saved.progress?.[id]?.[index] === true)
+]));
+
+const tasks = [
+  'Arbeitszeiten untersuchen',
+  'Statistik auswerten',
+  'Arbeit neu verteilen',
+  'Eigene Lösung überprüfen',
+  'Marktplatz vorbereiten',
+  'Marktplatz und Reflexion'
+];
+
+const checklists = Object.fromEntries(Object.keys(families).map(id => [
+  id, tasks.map((_, index) => saved.checklists?.[id]?.[index] === true)
+]));
+
+// Prüft die Freigabe und bestimmt die Beschriftung für Aufgabe 3 je Familie.
+function canRedistribute(id) {
+  return checklists[id][0] && checklists[id][1];
+}
+
+function redistributionAction(id) {
+  const hasChanges = distributions[id].some((person, index) =>
+    redistributionKeys.some(key => person[key] !== originalDistribution[id][index][key]));
+  return checklists[id][2] || hasChanges ? 'Arbeitsverteilung ansehen' : 'Weiter zu Aufgabe 3';
+}
+
+// Erstellt die Checkliste mit den verfügbaren digitalen Aufgaben.
+function checklistPage(id, expanded = false) {
+  const rows = tasks.map((title, index) => `
+    <li class="path-step" data-done="${checklists[id][index]}">
+      <label><input type="checkbox" data-task="${index}" ${checklists[id][index] ? 'checked' : ''}>
+        <strong>${index + 1}. ${title}</strong></label>
+      ${index === 0 ? `<div class="task-action">${button('Arbeitszeiten ansehen', id + '/angaben/1', true)}</div>` : ''}
+      ${index === 2 ? `<div class="task-action"><button type="button" class="secondary"
+        data-route="${id}/neuverteilen" data-open-redistribution aria-describedby="unlock-task-3"
+        ${canRedistribute(id) ? '' : 'disabled'}>${redistributionAction(id)}</button>
+        <p class="choice-status" id="unlock-task-3" ${canRedistribute(id) ? 'hidden' : ''}>Hakt zuerst Aufgabe 1 und 2 ab.</p></div>` : ''}
+    </li>`).join('');
+  const body = `
+    <p class="path-count" role="status"></p>
+    <progress aria-label="Abgeschlossene Aufgaben" max="${tasks.length}"></progress>
+    <ol class="path-steps">${rows}</ol>
+    <button type="button" class="secondary" data-reset-checklist>Checkliste zurücksetzen</button>`;
+  return expanded ? `<section class="learning-path" aria-labelledby="path-title"><h2 id="path-title">Checkliste</h2>${body}</section>` :
+    `<details class="learning-path"><summary>Checkliste · <span class="path-summary"></span></summary>${body}</details>`;
+}
+
+// Aktualisiert den Checklistenfortschritt und die Freigabe nach manuellen Änderungen.
+function connectChecklist(id, route, path) {
+  const checks = checklists[id];
+  const bar = path.querySelector('progress');
+  const count = path.querySelector('.path-count');
+  const summary = path.querySelector('.path-summary');
+  const inputs = path.querySelectorAll('[data-task]');
+  const openRedistribution = path.querySelector('[data-open-redistribution]');
+  const unlockHint = path.querySelector('#unlock-task-3');
+
+  function update() {
+    const done = checks.filter(Boolean).length;
+    const label = done + ' von ' + tasks.length + ' Aufgaben abgeschlossen';
+    bar.value = done;
+    openRedistribution.disabled = !canRedistribute(id);
+    openRedistribution.textContent = redistributionAction(id);
+    unlockHint.hidden = canRedistribute(id);
+    count.textContent = label;
+    if (summary) summary.textContent = label;
+    inputs.forEach((input, index) => {
+      input.checked = checks[index];
+      input.closest('li').dataset.done = checks[index];
+    });
+  }
+
+  update();
+  path.addEventListener('change', event => {
+    const input = event.target;
+    if (!input.matches('[data-task]')) return;
+    checks[Number(input.dataset.task)] = input.checked;
+    update();
+    save(route);
+  });
+  path.querySelector('[data-reset-checklist]').addEventListener('click', () => {
+    if (!window.confirm('Checkliste für ' + families[id].title + ' zurücksetzen?')) return;
+    checks.fill(false);
+    update();
+    save(route);
+  });
+}
+
+// Speichert Bearbeitungsfortschritt und aktuelle Seite.
+function save(route) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({ progress, checklists, route, selectedFamily }));
+  } catch {
+  }
+}
+
+// Aufgabe 3 – Übernahme der Familiendaten
+const redistributionStep = 15;
+const redistributionColors = {
+  work: ['#345447', '#fff'], kitchen: ['#A9C6B0', '#20382c'],
+  cleaning: ['#C49A55', '#15291d'], errands: ['#E7D9B9', '#365648'],
+  care: ['#B77C65', '#201611'], travel: ['#708779', '#102019']
+};
+const redistributionKeys = Object.keys(categories);
+const originalDistribution = Object.fromEntries(Object.entries(families).map(([id, family]) => {
+  const people = family.adults.map((_, person) => {
+    const totals = Object.fromEntries(redistributionKeys.map(key => [key, 0]));
+    for (const section of family.week) {
+      for (const [key, minutes] of section[person]) totals[key] += minutes;
+    }
+    return Object.freeze(totals);
+  });
+  return [id, Object.freeze(people)];
+}));
+
+function copyDistribution(original) {
+  return original.map(person => ({ ...person }));
+}
+
+// Aufgabe 3 – Berechnung der Arbeitszeiten
+function totalMinutes(person) {
+  return redistributionKeys.reduce((total, key) => total + person[key], 0);
+}
+
+// Rundet die größere ursprüngliche oder aktuelle Arbeitszeit auf volle zehn Stunden auf.
+function redistributionScale(original, current) {
+  const tick = 10 * 60;
+  const highest = Math.max(...original.map(totalMinutes), ...current.map(totalMinutes));
+  return { tick, maximum: Math.max(tick, Math.ceil(highest / tick) * tick) };
+}
+
+function shortTime(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? hours + ' h ' + rest + ' min' : hours + ' h';
+}
+
+// Aufgabe 3 – Speicherung der Neuverteilung
+function redistributionStorageKey(id) {
+  return storageKey + ':neuverteilen:' + id;
+}
+
+// Lädt die gespeicherte Neuverteilung und kontrolliert Summen und Schrittweite.
+function readDistribution(id) {
+  const original = originalDistribution[id];
+  try {
+    const stored = JSON.parse(localStorage.getItem(redistributionStorageKey(id)));
+    if (Array.isArray(stored) && stored.length === 2 && redistributionKeys.every(key =>
+      stored.every(person => Number.isSafeInteger(person?.[key]) && person[key] >= 0) &&
+      stored[0][key] + stored[1][key] === original[0][key] + original[1][key] &&
+      (stored[0][key] - original[0][key]) % redistributionStep === 0
+    )) {
+      return stored.map(person => Object.fromEntries(redistributionKeys.map(key => [key, person[key]])));
+    }
+  } catch {
+  }
+  return copyDistribution(original);
+}
+
+const distributions = Object.fromEntries(Object.keys(families).map(id => [id, readDistribution(id)]));
+
+// Prüft anhand des tatsächlichen Speichereintrags, ob die Neuverteilung gespeichert wurde.
+function saveDistribution(id) {
+  try {
+    const key = redistributionStorageKey(id);
+    const value = JSON.stringify(distributions[id]);
+    localStorage.setItem(key, value);
+    return localStorage.getItem(key) === value;
+  } catch {
+    return false;
+  }
+}
+
+// Aufgabe 3 – Darstellung des Säulendiagramms
+function categoryStyle(key) {
+  const [color, text] = redistributionColors[key];
+  return `--swatch:${color};--segment-ink:${text}`;
+}
+
+// Erstellt beide gestapelten Säulen auf derselben Skala.
+function distributionChart(id, selected) {
+  const people = families[id].adults;
+  const distribution = distributions[id];
+  const { tick, maximum } = redistributionScale(originalDistribution[id], distribution);
+  const grid = Array.from({length: maximum / tick + 1}, (_, index) =>
+    `<div class="chart-gridline" style="bottom:${100 * index * tick / maximum}%"><span>${index * tick / 60}</span></div>`).join('');
+  const columns = distribution.map((person, index) => `<div class="chart-stack">
+    ${redistributionKeys.map((key, category) => {
+      const minutes = person[key];
+      if (!minutes) return '';
+      return `<button type="button" class="chart-segment" style="${categoryStyle(key)};height:${100 * minutes / maximum}%"
+        data-select="${index}:${key}" aria-pressed="${selected === index + ':' + key}"
+        aria-label="${people[index]}, ${categories[key][0]}, ${shortTime(minutes)}"
+        title="${people[index]} – ${categories[key][0]} – ${shortTime(minutes)}">${minutes / maximum >= .06 ? `<span aria-hidden="true">${category + 1}</span>` : ''}</button>`;
+    }).join('')}
+  </div>`).join('');
+  return `<p class="chart-axis-title">Arbeitszeit in Stunden pro Woche</p>
+    <div class="chart-plot"><div aria-hidden="true">${grid}</div><div class="chart-columns">${columns}</div></div>
+    <div class="chart-names">${people.map((name, index) =>
+      `<div><strong>${name}</strong><span>Gesamt ${shortTime(totalMinutes(distribution[index]))}</span></div>`).join('')}</div>`;
+}
+
+// Bietet eine beschriftete Auswahl auch für kleine Segmente und Nullwerte.
+function distributionLegend(id, selected) {
+  return redistributionKeys.map((key, number) => `<li>
+    <div class="chart-legend-title"><span class="chart-key" aria-hidden="true" style="${categoryStyle(key)}">${number + 1}</span>${categories[key][0]}</div>
+    <div class="chart-legend-people">${families[id].adults.map((name, person) => {
+      const value = person + ':' + key;
+      const time = shortTime(distributions[id][person][key]);
+      return `<button type="button" class="secondary" data-select="${value}" aria-pressed="${selected === value}"
+        aria-label="${name}, ${categories[key][0]}, ${time}">${name} – ${time}</button>`;
+    }).join('')}</div>
+  </li>`).join('');
+}
+
+// Aufgabe 3 – Erstellt Diagramm, Bedienfeld zur Zeitübertragung und Legende.
+function redistributionPage(id, family) {
+  return `<section class="redistribution reading">
+    <p class="tag">${family.title}</p>
+    <h1>3. Arbeit neu verteilen</h1>
+    <p>Verändert die Arbeitsverteilung entsprechend euren Gerechtigkeitskriterien. Tippt dazu auf eine Tätigkeit und passt die Arbeitszeit an.</p>
+    <p class="redistribution-note">In unserer Untersuchung könnt ihr auch die Erwerbsarbeitszeiten verändern. Im wirklichen Leben ist das nicht immer so einfach möglich.</p>
+    <div class="chart-plot-wrap redistribution-chart" role="group" aria-label="Gestapeltes Säulendiagramm"></div>
+    <div class="redistribution-controls" hidden>
+      <div role="status">
+        <p data-selection-label></p>
+        <p class="redistribution-time" data-selection-time></p>
+      </div>
+      <button type="button" data-transfer="-15" aria-label="15 Minuten abziehen">− 15 min</button>
+      <button type="button" data-transfer="15" aria-label="15 Minuten hinzufügen">+ 15 min</button>
+    </div>
+    <p class="redistribution-note" data-autosave hidden>Eure Änderungen werden automatisch gespeichert.</p>
+    <h2>Legende und Tätigkeitsauswahl</h2>
+    <ul class="chart-legend"></ul>
+    <div class="actions">
+      ${button('Zurück zur Checkliste', id + '/aufgaben', true)}
+      <button type="button" class="secondary" data-reset-distribution>Arbeitsverteilung zurücksetzen</button>
+    </div>
+  </section>`;
+}
+
+// Aufgabe 3 – Übertragung der Arbeitszeiten
+function transferMinutes(distribution, person, key, change) {
+  const other = 1 - person;
+  if (distribution[person][key] + change < 0 || distribution[other][key] - change < 0) return false;
+  distribution[person][key] += change;
+  distribution[other][key] -= change;
+  return true;
+}
+
+// Verknüpft Diagramm, Legende, Bedienfeld und Speicherung.
+function connectRedistribution(id, panel) {
+  const chart = panel.querySelector('.redistribution-chart');
+  const legend = panel.querySelector('.chart-legend');
+  const controls = panel.querySelector('.redistribution-controls');
+  const selectionLabel = controls.querySelector('[data-selection-label]');
+  const selectionTime = controls.querySelector('[data-selection-time]');
+  const minus = controls.querySelector('[data-transfer="-15"]');
+  const plus = controls.querySelector('[data-transfer="15"]');
+  const autosave = panel.querySelector('[data-autosave]');
+  let selected = '';
+
+  function persist() {
+    autosave.hidden = !saveDistribution(id);
+  }
+
+  function update() {
+    chart.innerHTML = distributionChart(id, selected);
+    legend.innerHTML = distributionLegend(id, selected);
+    controls.hidden = !selected;
+    if (!selected) return;
+
+    const [person, key] = selected.split(':');
+    const times = distributions[id];
+    selectionLabel.textContent = families[id].adults[person] + ' – ' + categories[key][0];
+    selectionTime.textContent = shortTime(times[person][key]) + ' pro Woche';
+    minus.setAttribute('aria-disabled', times[person][key] < redistributionStep);
+    plus.setAttribute('aria-disabled', times[1 - person][key] < redistributionStep);
+  }
+
+  update();
+  persist();
+  panel.addEventListener('click', event => {
+    // Aufgabe 3 – Auswahl der Tätigkeiten, auch bei null Stunden über die Legende
+    const choice = event.target.closest('[data-select]');
+    if (choice) {
+      selected = choice.dataset.select;
+      const group = chart.contains(choice) ? chart : legend;
+      update();
+      if (group === chart) chart.querySelector(`[data-select="${selected}"]`).focus({preventScroll: true});
+      else (plus.getAttribute('aria-disabled') === 'true' ? minus : plus).focus();
+      return;
+    }
+
+    // Aufgabe 3 – Plus- und Minus-Steuerung
+    const control = event.target.closest('[data-transfer]');
+    if (control && selected) {
+      const [person, key] = selected.split(':');
+      if (transferMinutes(distributions[id], Number(person), key, Number(control.dataset.transfer))) {
+        update();
+        persist();
+      }
+    }
+
+    // Aufgabe 3 – Zurücksetzen der Arbeitsverteilung
+    if (event.target.closest('[data-reset-distribution]')) {
+      distributions[id] = copyDistribution(originalDistribution[id]);
+      update();
+      persist();
+    }
+  });
+}
+
+function button(label, route, secondary = false) {
+  return `<button type="button" data-route="${route}"${secondary ? ' class="secondary"' : ''}>${label}</button>`;
+}
+
+// Erstellt den Einstieg in die Lernumgebung.
+function startPage() {
+  return `<section class="hero split">
+    <div><h1>Zeit für Fairness</h1>
+    <h2>Bezahlte und unbezahlte Arbeit unter der mathematischen Lupe</h2>
+    <p class="prose">Wer geht einer bezahlten Arbeit nach, wer kocht, kauft ein oder betreut die Kinder? Untersucht, wie zwei Personen einer Familie die bezahlte und unbezahlte Arbeit in einer Woche verteilen.</p>
+    ${button('Zur Familienauswahl <span aria-hidden="true">→</span>', 'familien')}</div>
+    <div class="art" style="background:transparent">
+      <svg viewBox="16.5 0 333 261" role="img" aria-label="Uhr mit vier unterschiedlich großen grünen Segmenten und vier kleinen Farbquadraten darunter.">
+        <circle cx="183" cy="121.5" r="98.5" fill="#345447" stroke="#f3efe5" stroke-width="2.5"/>
+        <circle cx="183" cy="121.5" r="83" fill="#aab9ac"/>
+        <path d="M183 121.5 141 193.1 A83 83 0 0 1 106.5 89.3 Z" fill="#6d9072"/>
+        <path d="M183 121.5 106.5 89.3 A83 83 0 0 1 140.8 50 Z" fill="#176522"/>
+        <path d="M183 121.5 140.8 50 A83 83 0 0 1 183 38.5 Z" fill="#125019"/>
+        <g fill="none" stroke="#f8f5ea" stroke-width="2.5">
+          <circle cx="183" cy="121.5" r="83"/>
+          <path d="M183 38.5v83l-42 71.6m42-71.6-76.5-32.2m76.5 32.2L140.8 50"/>
+        </g>
+        <g fill="#345447" stroke="#f3efe5" stroke-width="2.5">
+          <circle cx="183" cy="54" r="5"/>
+          <circle cx="250.5" cy="121.5" r="5"/>
+          <circle cx="183" cy="189" r="5"/>
+          <circle cx="115.5" cy="121.5" r="5"/>
+          <path d="M178 69.5h10v49.8l35 35.3-7 7-38-38.4z"/>
+        </g>
+        <rect x="145" y="244" width="9" height="8" fill="#aab9ac"/>
+        <rect x="169" y="244" width="8" height="8" fill="#6d9072"/>
+        <rect x="193" y="244" width="8" height="8" fill="#176522"/>
+        <rect x="217" y="244" width="8" height="8" fill="#125019"/>
+      </svg>
+    </div>
+  </section>`;
+}
+
+// Erstellt die Familienauswahl für die Arbeitswochenerkundung.
+function selectionPage() {
+  return `<section><h1>Familien entdecken</h1>
+    <p>Wählt eure Familie passend zum Arbeitsblattbogen. Die Familien und ihre Arbeitszeiten sind erfunden.</p>
+    <div class="cards">${Object.entries(families).map(([id, family]) => `<article class="card">
+      ${familyArt(family)}
+      <div class="card-content"><h2>${family.title}</h2><p>${family.teaser}</p>
+      <button type="button" data-route="${id}/einblick" aria-label="Familie kennenlernen – ${family.title}">Familie kennenlernen</button></div>
+    </article>`).join('')}</div>
+    ${button('← Zurück zum Start', 'start', true)}
+  </section>`;
+}
+
+// Zeigt die Einführung der ausgewählten Familie.
+function introPage(id, family) {
+  return `<section class="split intro">${familyArt(family)}<div>
+    <h1>${family.title}</h1><p class="prose">${family.intro}</p>
+    <div class="actions">${button('← Zur Familienauswahl','familien',true)}
+    ${button('Arbeitswoche erkunden →', id + '/1')}</div></div></section>
+    ${checklistPage(id)}`;
+}
+
+// Aufgabe 1 – Zeigt die ursprünglichen Wochenzeiten zur Erkundung oder zum Nachlesen.
+function explorePage(id, family, index, review = false) {
+  const section = sections[index];
+  const checks = progress[id];
+  const last = index === sections.length - 1;
+  const sectionRoute = id + (review ? '/angaben/' : '/');
+  const next = last ? id + '/aufgaben' : sectionRoute + (index + 2);
+  return `<section class="explore">
+    <p class="tag">${family.title}</p>
+    ${review ? '' : checklistPage(id)}
+    <nav aria-label="Fortschritt der Erkundung"><ol class="steps">
+      ${sections.map(({title, icon}, step) => {
+        const available = review || checks.slice(0, step).every(Boolean);
+        return `<li><button type="button" class="secondary" data-route="${sectionRoute}${step + 1}"
+          ${step === index ? 'aria-current="step"' : ''} ${available ? '' : 'disabled'}>
+          ${sectionArt(icon)}${step + 1}. ${title}<span class="step-status">${checks[step] ? ' <span aria-hidden="true">✓</span><span class="sr-only"> bestätigt</span>' : ''}</span></button></li>`;
+      }).join('')}
+    </ol></nav>
+    <article class="reading">
+      <div class="reading-heading">${sectionArt(section.icon)}
+        <div><span class="tag">Bereich ${index + 1} von ${sections.length}</span><h1>${section.title}</h1></div></div>
+      <p>Übertragt die Tätigkeiten und Zeiten in euren Arbeitsblattbogen.${index === 0 ? ' Rechnet die Arbeitswege zur Erwerbsarbeit.' : ''}</p>
+      ${family.week[index].map((entries, person) => `<section class="story">
+        <h2>${family.adults[person]}</h2><p>${entries.map(([, minutes, sentence]) =>
+          sentence.replace('{t}', () => duration(minutes))).join(' ')}</p>
+      </section>`).join('')}
+      <details><summary>Die sechs Tätigkeitskategorien</summary>
+        <dl>${Object.values(categories).map(([name, definition]) => `<dt>${name}</dt><dd>${definition}</dd>`).join('')}</dl>
+      </details>
+      ${review ? `<div class="actions">${button('Zurück zur Checkliste', id + '/aufgaben', true)}</div>` : `
+      <label class="confirm"><input id="confirmed" type="checkbox" ${checks[index] ? 'checked' : ''}>
+        <span>Wir haben die Tätigkeiten und Zeiten im Arbeitsblattbogen notiert.</span></label>
+      <div class="actions">${button('← Zurück', id + '/' + (index || 'einblick'), true)}
+        <button id="next" type="button" data-route="${next}" ${checks[index] ? '' : 'disabled'}>${last ? 'Weiter zur Checkliste' : 'Weiter'} →</button>
+      </div>`}
+    </article>
+  </section>`;
+}
+
+// Erstellt die zentrale Aufgabenübersicht für die gewählte Familie.
+function tasksOverview(id, family) {
+  return `<section class="tasks-overview">
+    <p class="tag">${family.title}</p>
+    <h1>Eure Aufgaben im Überblick</h1>
+    ${checklistPage(id, true)}
+  </section>`;
+}
+
+// Aktualisiert die Navigationslinks und markiert die aktive Seite.
+function updateNavigation(route) {
+  const home = document.querySelector('.home-nav');
+  const checklist = document.querySelector('.checklist-nav');
+  const checklistRoute = selectedFamily ? selectedFamily + '/aufgaben' : '';
+  checklist.hidden = !selectedFamily;
+  if (checklistRoute) checklist.href = '#' + checklistRoute;
+  for (const [link, target] of [[home, 'start'], [checklist, checklistRoute]]) {
+    if (route === target) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+}
+
+// Öffnet Aufgabe 3 direkt mit der gespeicherten Arbeitsverteilung dieser Familie.
+// Steuert die Navigation und prüft Freigaben auch bei direkten Adressen.
+function render(route, focus = true) {
+  const [id, page, detail, extra] = route.split('/');
+  const family = Object.hasOwn(families, id) && families[id];
+  let markup;
+  let activeStep;
+  if (route === 'familien') {
+    markup = selectionPage();
+  } else if (family && extra === undefined) {
+    const firstUnchecked = progress[id].indexOf(false);
+    const max = firstUnchecked === -1 ? sections.length : firstUnchecked + 1;
+    if (page === 'neuverteilen' && (detail === undefined || detail === 'familien')) {
+      if (!canRedistribute(id)) {
+        route = id + '/aufgaben';
+        markup = tasksOverview(id, family);
+      } else {
+        route = id + '/neuverteilen';
+        markup = redistributionPage(id, family);
+      }
+    } else if (page === 'angaben' && /^[1-3]$/.test(detail)) {
+      markup = explorePage(id, family, Number(detail) - 1, true);
+    } else if (detail === undefined) {
+      if (page === 'einblick') {
+        markup = introPage(id, family);
+      } else if (page === 'aufgaben' || (page === 'abschluss' && firstUnchecked === -1)) {
+        route = id + '/aufgaben';
+        markup = tasksOverview(id, family);
+      } else if (page === 'abschluss' || /^[1-4]$/.test(page)) {
+        const step = page === 'abschluss' ? max : Math.min(Number(page), max);
+        route = id + '/' + step;
+        markup = explorePage(id, family, step - 1);
+        activeStep = step;
+      }
+    }
+  }
+  if (markup && family) selectedFamily = id;
+  if (!markup) {
+    route = 'start';
+    markup = startPage();
+  }
+  updateNavigation(route);
+  main.innerHTML = markup;
+  const path = main.querySelector('.learning-path');
+  if (path) connectChecklist(id, route, path);
+  const redistribution = main.querySelector('.redistribution');
+  if (redistribution) connectRedistribution(id, redistribution);
+  if (activeStep) {
+    const checkbox = main.querySelector('#confirmed');
+    checkbox.addEventListener('change', () => {
+      progress[id][activeStep - 1] = checkbox.checked;
+      main.querySelector('#next').disabled = !checkbox.checked;
+      main.querySelectorAll('.steps button').forEach((item, index) => {
+        item.disabled = !progress[id].slice(0, index).every(Boolean);
+        item.querySelector('.step-status').innerHTML = progress[id][index] ?
+          ' <span aria-hidden="true">✓</span><span class="sr-only"> bestätigt</span>' : '';
+      });
+      save(route);
+    });
+  }
+  if (location.hash !== '#' + route) history.replaceState(null, '', '#' + route);
+  save(route);
+  if (focus) {
+    const heading = main.querySelector('h1');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+}
+
+// Prüft die Daten und verbindet die Navigation mit der Startadresse.
+validateModels();
+main.addEventListener('click', event => {
+  const target = event.target.closest('button[data-route]');
+  if (target && !target.disabled) location.hash = target.dataset.route;
+});
+window.addEventListener('hashchange', () => {
+  if (location.hash !== '#inhalt') render(location.hash.slice(1));
+});
+document.querySelector('.skip').addEventListener('click', event => {
+  event.preventDefault();
+  main.focus();
+});
+render(location.hash.slice(1) || (typeof saved.route === 'string' ? saved.route : 'start'), false);
+</script>
+</body>
+</html>
